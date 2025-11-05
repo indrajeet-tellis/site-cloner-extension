@@ -1,0 +1,1 @@
+const ENV={SD_API_URL:"",SD_WEB_URL:"",UI2WEB_URL:"",COMPONENTIZE_API_URL:"",DISABLE_AUTH:!0,SIMPLE_UI:!1,API_BASE_URL:"",USE_SECURE_UPLOAD:!1,UPLOAD_TIMEOUT_MS:6e4,MAX_FILE_SIZE:26214400};"undefined"!=typeof window&&(window.ENV=ENV),"undefined"!=typeof self&&"undefined"!=typeof importScripts&&(self.ENV=ENV);

@@ -1,0 +1,1 @@
+const remoteStorageConfig={bucketUrl:"https://ui2-preview-demo-ap1.s3.ap-southeast-1.amazonaws.com",uploadMap:{}};"undefined"!=typeof window&&(window.remoteStorageConfig=remoteStorageConfig),"undefined"!=typeof self&&(self.remoteStorageConfig=remoteStorageConfig);
