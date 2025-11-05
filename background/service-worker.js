@@ -543,18 +543,31 @@ async function handleClone(message, sender) {
     sendProgress("🏗️ Building HTML clone...");
     sendProgress("🔧 Creating corrected version...");
 
-    const buildOptions = {
+    // Build corrected version (with HTML corrections)
+    const correctedBuildOptions = {
       ...options,
       applyCorrections: true
     };
 
-    const { html, assets, assetUrlMapping } = await buildClone(
+    const { html: correctedHtml, assets, assetUrlMapping } = await buildClone(
       capturedData,
       captureState.resources,
-      buildOptions
+      correctedBuildOptions
     );
 
-    const finalHTML = html;
+    // Build original version (without corrections)
+    const originalBuildOptions = {
+      ...options,
+      applyCorrections: false
+    };
+
+    const { html: originalHtml } = await buildClone(
+      capturedData,
+      captureState.resources,
+      originalBuildOptions
+    );
+
+    const finalHTML = correctedHtml;
     const assetsArray = [];
 
     try {
@@ -577,9 +590,10 @@ async function handleClone(message, sender) {
 
     // Store clone data globally for download
     cloneData = {
-      html: finalHTML,
-      rawHtml: finalHTML,
-      correctedHtml: html,
+      html: correctedHtml,
+      rawHtml: originalHtml,
+      correctedHtml: correctedHtml,
+      originalHtml: originalHtml,
       assets: assetsArray,
       assetUrlMapping: assetUrlMapping || {},
       size: totalSize,
@@ -641,7 +655,7 @@ async function handleDownload(message, sender) {
       throw new Error("No clone data available. Please clone again.");
     }
 
-    const { correctedHtml, assets, assetUrlMapping, url } = data;
+    const { correctedHtml, originalHtml, assets, assetUrlMapping, url } = data;
     const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const tabId = activeTab?.id;
 
@@ -684,6 +698,7 @@ async function handleDownload(message, sender) {
 
     // Add files to ZIP
     zip.file("clone.html", correctedHtml);
+    zip.file("clone-original.html", originalHtml);
 
     if (assetUrlMapping && Object.keys(assetUrlMapping).length > 0) {
       const assetsJson = JSON.stringify(assetUrlMapping, null, 2);
